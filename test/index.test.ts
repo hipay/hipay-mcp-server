@@ -34,6 +34,17 @@ describe('parseArgs', () => {
         expect(result.tools).toEqual(['all']);
     });
 
+    test('trims spaces around tool names', () => {
+        process.env.HIPAY_USERNAME = 'user';
+        process.env.HIPAY_PASSWORD = 'pass';
+        const result = parseArgs(['--tools=transactions.get, transactions.update']);
+        expect(result.tools).toEqual(['transactions.get', 'transactions.update']);
+    });
+
+    test('lists the accepted arguments when an unknown one is passed', () => {
+        expect(() => parseArgs(['--api-key=sk_test'])).toThrow('Invalid argument: api-key. Accepted arguments are: tools, username, password, environment');
+    });
+
     test('reads username/password from args', () => {
         const result = parseArgs(['--tools=transactions.get', '--username=user', '--password=pass']);
         expect(result.username).toBe('user');
