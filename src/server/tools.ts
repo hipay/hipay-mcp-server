@@ -187,7 +187,7 @@ export function registerTool(server: McpServer, definition: ToolDefinition, hipa
                     message = 'Unknown error';
                     name = 'Error';
                 }
-                return createTextResponse({error: message, name});
+                return {...createTextResponse({error: message, name}), isError: true};
             }
         }
     );

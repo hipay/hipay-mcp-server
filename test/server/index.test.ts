@@ -1,11 +1,11 @@
 import HiPayMCPServer from '../../src/server';
 
 interface ToolHandler {
-    handler: (arg: Record<string, unknown>, extra: unknown) => Promise<{content: Array<{type: string; text: string}>}>;
+    handler: (arg: Record<string, unknown>, extra: unknown) => Promise<{content: Array<{type: string; text: string}>; isError?: boolean}>;
 }
 
 interface RegisteredTool {
-    callback: (arg: Record<string, unknown>, extra: unknown) => Promise<{content: Array<{type: string; text: string}>}>;
+    callback: (arg: Record<string, unknown>, extra: unknown) => Promise<{content: Array<{type: string; text: string}>; isError?: boolean}>;
 }
 
 const mockGetTransaction = jest.fn();
@@ -221,6 +221,27 @@ describe('HiPayMCPServer', () => {
 
             expect(parsed.error).toBe('Transaction not found');
             expect(parsed.name).toBe('Error');
+        });
+
+        test('flags failed calls with isError', async () => {
+            const tool = findTool(server, 'transactions.update');
+            expect(tool).toBeDefined();
+
+            mockUpdateTransaction.mockRejectedValue(new Error('Refund refused'));
+
+            const result = await tool!.handler({transactionReference: 'tx_ref', maintenanceRequest: {operation: 'refund', amount: '10.00'}}, {} as unknown);
+
+            expect(result.isError).toBe(true);
+            expect(JSON.parse(result.content[0].text).error).toBe('Refund refused');
+        });
+
+        test('does not flag successful calls', async () => {
+            const tool = findTool(server, 'transactions.get');
+            expect(tool).toBeDefined();
+
+            const result = await tool!.handler({transactionId: 'tx_123'}, {} as unknown);
+
+            expect(result.isError).toBeUndefined();
         });
 
         test('handles non-Error objects thrown', async () => {
