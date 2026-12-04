@@ -12,7 +12,7 @@ type Options = {
     environment?: 'stage' | 'production';
 };
 
-const ACCEPTED_ARGS = ['api-key', 'username', 'password'];
+const ACCEPTED_ARGS = ['tools', 'username', 'password', 'environment'];
 const ACCEPTED_TOOLS = ['all', ...TOOL_DEFINITIONS.map((t) => t.name)];
 
 export function parseArgs(args: string[]): Options {
@@ -23,7 +23,7 @@ export function parseArgs(args: string[]): Options {
             const [key, value] = arg.slice(2).split('=');
 
             if (key == 'tools') {
-                options.tools = value.split(',');
+                options.tools = value.split(',').map((tool) => tool.trim());
             } else if (key == 'username') {
                 options.username = value;
             } else if (key == 'password') {
